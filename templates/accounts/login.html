@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+{% load socialaccount %}
+
+{% block title %}Connexion — Bibliothèque{% endblock %}
+
+{% block content %}
+  <div class="mx-auto max-w-md">
+    <h1 class="text-2xl font-semibold">Connexion</h1>
+    <p class="mt-2 text-sm text-slate-600">Connecte-toi avec ton email.</p>
+
+    <form method="post" class="mt-6 space-y-4 rounded-lg border bg-white p-6">
+      {% csrf_token %}
+      {% for field in form %}
+        <div>
+          <label class="block text-sm font-medium" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field|add_class:"mt-1 w-full rounded-md border-slate-300 shadow-sm focus:border-slate-500 focus:ring-slate-500" }}
+          {% if field.errors %}
+            <p class="mt-1 text-xs text-red-600">{{ field.errors|striptags }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <button class="w-full rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-800" type="submit">Se connecter</button>
+    </form>
+
+    <div class="mt-6 rounded-lg border bg-white p-6">
+      <div class="text-sm text-slate-600">Ou continue avec</div>
+      <div class="mt-3 grid gap-2">
+        {% if 'google' in social_providers %}
+          <a class="btn-press rounded-md border px-4 py-2 text-center text-sm hover:bg-slate-50" href="{% provider_login_url 'google' %}">
+            Continuer avec Google
+          </a>
+        {% endif %}
+        {% if 'facebook' in social_providers %}
+          <a class="btn-press rounded-md border px-4 py-2 text-center text-sm hover:bg-slate-50" href="{% provider_login_url 'facebook' %}">
+            Continuer avec Facebook
+          </a>
+        {% endif %}
+        {% if 'apple' in social_providers %}
+          <a class="btn-press rounded-md border px-4 py-2 text-center text-sm hover:bg-slate-50" href="{% provider_login_url 'apple' %}">
+            Continuer avec Apple
+          </a>
+        {% endif %}
+      </div>
+      {% if not social_providers %}
+        <p class="mt-3 text-xs text-slate-500">
+          Les identifiants OAuth ne sont pas encore configures (Admin &gt; Social Applications).
+        </p>
+      {% endif %}
+    </div>
+
+    <p class="mt-4 text-sm text-slate-600">
+      Pas encore de compte ?
+      <a class="font-medium underline" href="{% url 'accounts:register' %}">S'inscrire</a>
+    </p>
+  </div>
+{% endblock %}

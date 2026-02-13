@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Pénalités — Bibliothèque{% endblock %}
+
+{% block content %}
+  <h1 class="text-2xl font-semibold">Pénalités impayées</h1>
+
+  <div class="mt-6 overflow-x-auto rounded-lg border bg-white p-6">
+    <table class="min-w-full text-sm">
+      <thead class="text-left text-slate-600">
+        <tr>
+          <th class="py-2">Adhérent</th>
+          <th class="py-2">Livre</th>
+          <th class="py-2">Montant</th>
+          <th class="py-2">Jours retard</th>
+          <th class="py-2"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        {% for p in penalites %}
+          <tr>
+            <td class="py-2">{{ p.adherent.email }}</td>
+            <td class="py-2">{{ p.emprunt.exemplaire.livre.titre }}</td>
+            <td class="py-2">{{ p.montant }}</td>
+            <td class="py-2">{{ p.jours_retard }}</td>
+            <td class="py-2">
+              <form method="post" action="{% url 'dashboard:penalite_payer' p.id %}">
+                {% csrf_token %}
+                <button class="rounded-md bg-slate-900 px-3 py-1 text-white hover:bg-slate-800" type="submit">
+                  Marquer payée
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td class="py-3 text-slate-600" colspan="5">Aucune pénalité impayée.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

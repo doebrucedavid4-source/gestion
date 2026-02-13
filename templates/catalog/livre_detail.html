@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}{{ livre.titre }} — Bibliothèque{% endblock %}
+
+{% block content %}
+  <div class="soft-shadow rounded-lg border bg-white p-6">
+    <div class="grid gap-6 lg:grid-cols-[220px_1fr]">
+      <div>
+        {% if livre.image_url %}
+          <img class="h-72 w-full rounded-md object-cover bg-slate-100" src="{{ livre.image_url }}" alt="Couverture de {{ livre.titre }}" />
+        {% else %}
+          <div class="flex h-72 w-full items-center justify-center rounded-md bg-slate-100 text-xs text-slate-500">
+            Image indisponible
+          </div>
+        {% endif %}
+      </div>
+      <div>
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h1 class="text-2xl font-semibold">{{ livre.titre }}</h1>
+            <p class="mt-1 text-sm text-slate-600">
+              {% for a in livre.auteurs.all %}
+                {{ a.nom }}{% if not forloop.last %}, {% endif %}
+              {% empty %}
+                Auteur inconnu
+              {% endfor %}
+              {% if livre.categorie %}
+                — {{ livre.categorie.nom }}
+              {% endif %}
+            </p>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <a class="rounded-md border px-3 py-2 text-sm hover:bg-slate-50" href="{% url 'catalog:livre_list' %}">Retour</a>
+            {% if user.is_authenticated and not user.is_staff %}
+              <form method="post" action="{% url 'catalog:livre_reserver' livre.id %}">
+                {% csrf_token %}
+                <button class="rounded-md bg-slate-900 px-3 py-2 text-sm text-white hover:bg-slate-800" type="submit">Réserver</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if livre.description %}
+          <div class="mt-4 text-sm text-slate-700">{{ livre.description|linebreaks }}</div>
+        {% endif %}
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-3">
+          <div class="rounded-lg border bg-slate-50 p-4">
+            <div class="text-xs text-slate-500">Exemplaires total</div>
+            <div class="mt-1 text-2xl font-semibold">{{ livre.nb_exemplaires_total }}</div>
+          </div>
+          <div class="rounded-lg border bg-slate-50 p-4">
+            <div class="text-xs text-slate-500">Exemplaires disponibles</div>
+            <div class="mt-1 text-2xl font-semibold">{{ livre.nb_exemplaires_disponibles }}</div>
+          </div>
+          <div class="rounded-lg border bg-slate-50 p-4">
+            <div class="text-xs text-slate-500">ISBN</div>
+            <div class="mt-1 text-sm font-medium">{% if livre.isbn %}{{ livre.isbn }}{% else %}—{% endif %}</div>
+          </div>
+        </div>
+
+        {% if user.is_authenticated and not user.is_staff %}
+          <div class="mt-6 rounded-md border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+            Tu peux réserver ce livre en ligne. Le bibliothécaire approuvera la demande et t'indiquera quand venir le retirer.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

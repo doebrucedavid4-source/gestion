@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Mes réservations — Bibliothèque{% endblock %}
+
+{% block content %}
+  <h1 class="text-2xl font-semibold">Mes réservations</h1>
+
+  <div class="mt-6 rounded-lg border bg-white p-6">
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="text-left text-slate-600">
+          <tr>
+            <th class="py-2">Livre</th>
+            <th class="py-2">Statut</th>
+            <th class="py-2">Position</th>
+            <th class="py-2">Créée</th>
+            <th class="py-2">Expire</th>
+            <th class="py-2">Exemplaire</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y">
+          {% for r in reservations %}
+            <tr>
+              <td class="py-2">
+                <a class="underline" href="{% url 'catalog:livre_detail' r.livre.id %}">{{ r.livre.titre }}</a>
+              </td>
+              <td class="py-2">{{ r.get_statut_display }}</td>
+              <td class="py-2">
+                {% if r.statut == "EN_ATTENTE" and r.queue_position %}
+                  {{ r.queue_position }}
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+              <td class="py-2">{{ r.created_at|date:"Y-m-d H:i" }}</td>
+              <td class="py-2">{% if r.expires_at %}{{ r.expires_at|date:"Y-m-d H:i" }}{% else %}—{% endif %}</td>
+              <td class="py-2">{% if r.exemplaire %}{{ r.exemplaire.code_barres }}{% else %}—{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td class="py-3 text-slate-600" colspan="6">Aucune réservation.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

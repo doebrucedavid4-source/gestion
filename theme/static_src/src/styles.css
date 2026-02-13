@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@layer utilities {
+  .avatar {
+    @apply overflow-hidden rounded-full border bg-slate-100;
+  }
+
+  .avatar-xs {
+    @apply h-7 w-7;
+  }
+
+  .avatar-lg {
+    @apply h-20 w-20;
+  }
+
+  .page-enter {
+    animation: fade-up 0.5s ease both;
+  }
+
+  .float-in {
+    animation: fade-in 0.4s ease both;
+  }
+
+  .card-rise {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .card-rise:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -15px rgba(15, 23, 42, 0.55);
+    border-color: rgba(148, 163, 184, 0.8);
+  }
+
+  .soft-shadow {
+    box-shadow: 0 12px 32px -28px rgba(15, 23, 42, 0.5);
+  }
+
+  .btn-press {
+    transition: transform 0.08s ease;
+  }
+
+  .btn-press:active {
+    transform: translateY(1px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .float-in {
+    animation: none;
+  }
+
+  .card-rise,
+  .btn-press {
+    transition: none;
+  }
+}

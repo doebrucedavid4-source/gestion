@@ -1,0 +1,8 @@
+{% load static %}
+<span class="avatar {{ size_class }}">
+  {% if user.photo_profil %}
+    <img class="h-full w-full object-cover" src="{{ user.photo_profil.url }}" alt="Photo de profil" />
+  {% else %}
+    <img class="h-full w-full object-cover" src="{% static 'img/user-default.svg' %}" alt="Photo de profil par defaut" />
+  {% endif %}
+</span>

@@ -1,0 +1,68 @@
+{% load static %}
+{% load tailwind_tags %}
+{% load django_browser_reload %}
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Bibliothèque{% endblock %}</title>
+    {% tailwind_css %}
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-slate-50 via-slate-50 to-slate-100 text-slate-900">
+    <header class="border-b bg-white">
+      <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-4">
+        <a class="text-lg font-semibold" href="{% url 'catalog:livre_list' %}">Bibliothèque</a>
+        <nav class="flex flex-1 flex-wrap items-center justify-center gap-8 text-sm">
+          <a class="hover:underline" href="{% url 'catalog:livre_list' %}">Catalogue</a>
+          {% if user.is_authenticated and user.is_staff %}
+            <a class="hover:underline" href="{% url 'dashboard:dashboard' %}">Dashboard</a>
+            <a class="hover:underline" href="{% url 'admin:index' %}">Admin</a>
+          {% endif %}
+        </nav>
+        <div class="ml-auto flex items-center gap-3">
+          {% if user.is_authenticated %}
+            <a class="relative flex h-9 w-9 items-center justify-center rounded-full border bg-white" href="{% if user.is_staff %}{% url 'dashboard:notifications_list' %}{% else %}{% url 'me:notifications' %}{% endif %}" aria-label="Notifications">
+              <span class="text-base">🔔</span>
+              {% if notifications_unread_count %}
+                <span class="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] text-white">
+                  {{ notifications_unread_count }}
+                </span>
+              {% endif %}
+            </a>
+            <a class="flex items-center" href="{% url 'me:profile' %}" aria-label="Mon compte">
+              {% include "partials/avatar.html" with size_class="avatar-xs" %}
+            </a>
+          {% else %}
+            <a class="btn-press rounded-md border px-3 py-1 hover:bg-slate-50" href="{% url 'accounts:login' %}">Connexion</a>
+            <a class="btn-press rounded-md bg-slate-900 px-3 py-1 text-white hover:bg-slate-800" href="{% url 'accounts:register' %}">Inscription</a>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    <main class="page-enter mx-auto max-w-6xl px-4 py-8">
+      {% if messages %}
+        <div class="mb-6 space-y-2">
+          {% for message in messages %}
+            <div
+              class="rounded-md border px-4 py-3 text-sm {% if message.tags == 'error' %}border-red-200 bg-red-50 text-red-800{% elif message.tags == 'success' %}border-emerald-200 bg-emerald-50 text-emerald-800{% else %}border-slate-200 bg-white{% endif %}"
+            >
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="border-t bg-white">
+      <div class="mx-auto max-w-6xl px-4 py-6 text-xs text-slate-500">Gestion de bibliothèque — Django</div>
+    </footer>
+
+    {% if debug %}
+      {% django_browser_reload_script %}
+    {% endif %}
+  </body>
+</html>

@@ -1,0 +1,12 @@
+Django>=4.2
+django-environ>=0.11
+PyMySQL>=1.1
+django-tailwind>=3.8
+django-browser-reload>=1.18
+django-widget-tweaks>=1.5
+Pillow>=10.3
+django-allauth>=0.61
+requests>=2.31
+PyJWT>=2.8
+cryptography>=42.0
+rapidfuzz>=3.9

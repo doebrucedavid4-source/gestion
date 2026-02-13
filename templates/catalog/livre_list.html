@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Catalogue — Bibliothèque{% endblock %}
+
+{% block content %}
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">Catalogue</h1>
+      <p class="mt-1 text-sm text-slate-600">Recherche par titre, auteur ou catégorie.</p>
+    </div>
+    <form method="get" class="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <input
+        class="w-full rounded-md border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-slate-500 focus:ring-slate-500 sm:w-80"
+        type="text"
+        name="q"
+        placeholder="Rechercher…"
+        value="{{ q }}"
+      />
+      <select
+        class="w-full rounded-md border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-slate-500 focus:ring-slate-500 sm:w-56"
+        name="categorie"
+      >
+        <option value="">Toutes catégories</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if categorie_id|add:"" == c.id|add:"" %}selected{% endif %}>{{ c.nom }}</option>
+        {% endfor %}
+      </select>
+      <button class="rounded-md bg-slate-900 px-4 py-2 text-sm text-white hover:bg-slate-800" type="submit">Chercher</button>
+    </form>
+  </div>
+
+  <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {% for livre in page_obj %}
+      <a class="card-rise rounded-lg border bg-white p-5 hover:bg-slate-50" href="{% url 'catalog:livre_detail' livre.id %}">
+        {% if livre.image_url %}
+          <img class="mb-3 h-40 w-full rounded-md object-cover bg-slate-100" src="{{ livre.image_url }}" alt="Couverture de {{ livre.titre }}" loading="lazy" />
+        {% else %}
+          <div class="mb-3 flex h-40 w-full items-center justify-center rounded-md bg-slate-100 text-xs text-slate-500">
+            Image indisponible
+          </div>
+        {% endif %}
+        <div class="text-lg font-semibold">{{ livre.titre }}</div>
+        <div class="mt-1 text-sm text-slate-600">
+          {% if livre.auteurs.all %}
+            {% for a in livre.auteurs.all %}
+              {{ a.nom }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          {% else %}
+            Auteur inconnu
+          {% endif %}
+        </div>
+        <div class="mt-2 text-xs text-slate-500">
+          {% if livre.categorie %}{{ livre.categorie.nom }}{% else %}—{% endif %}
+        </div>
+      </a>
+    {% empty %}
+      <div class="col-span-full rounded-lg border bg-white p-6 text-sm text-slate-600">Aucun résultat.</div>
+    {% endfor %}
+  </div>
+
+  {% if fuzzy_used %}
+    <div class="mt-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+      Résultats approximatifs affichés (orthographe proche).
+    </div>
+  {% endif %}
+
+  {% if page_obj.paginator.num_pages > 1 %}
+    <div class="mt-6 flex items-center justify-center gap-3 text-sm">
+      {% if page_obj.has_previous %}
+        <a class="rounded-md border bg-white px-3 py-1 hover:bg-slate-50" href="?q={{ q }}&categorie={{ categorie_id }}&page={{ page_obj.previous_page_number }}">Précédent</a>
+      {% endif %}
+      <span class="text-slate-600">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a class="rounded-md border bg-white px-3 py-1 hover:bg-slate-50" href="?q={{ q }}&categorie={{ categorie_id }}&page={{ page_obj.next_page_number }}">Suivant</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

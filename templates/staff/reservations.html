@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Réservations — Bibliothèque{% endblock %}
+
+{% block content %}
+  <h1 class="text-2xl font-semibold">Réservations</h1>
+  <p class="mt-1 text-sm text-slate-600">Livres avec file d'attente ou prêts à retirer.</p>
+
+  <div class="mt-6 overflow-x-auto rounded-lg border bg-white p-6">
+    <table class="min-w-full text-sm">
+      <thead class="text-left text-slate-600">
+        <tr>
+          <th class="py-2">Livre</th>
+          <th class="py-2">En attente</th>
+          <th class="py-2">Prêtes</th>
+          <th class="py-2"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        {% for livre in livres %}
+          <tr>
+            <td class="py-2">{{ livre.titre }}</td>
+            <td class="py-2">{{ livre.nb_attente }}</td>
+            <td class="py-2">{{ livre.nb_prete }}</td>
+            <td class="py-2">
+              <a class="underline" href="{% url 'dashboard:reservations_livre_detail' livre.id %}">Voir</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td class="py-3 text-slate-600" colspan="4">Aucune réservation active.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

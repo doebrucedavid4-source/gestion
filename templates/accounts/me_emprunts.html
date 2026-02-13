@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Mes emprunts — Bibliothèque{% endblock %}
+
+{% block content %}
+  <h1 class="text-2xl font-semibold">Mes emprunts</h1>
+
+  <div class="mt-6 rounded-lg border bg-white p-6">
+    <h2 class="text-lg font-semibold">En cours</h2>
+    <div class="mt-4 overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="text-left text-slate-600">
+          <tr>
+            <th class="py-2">Livre</th>
+            <th class="py-2">Exemplaire</th>
+            <th class="py-2">Emprunt</th>
+            <th class="py-2">Retour prévu</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y">
+          {% for e in emprunts_actifs %}
+            <tr>
+              <td class="py-2">
+                <a class="underline" href="{% url 'catalog:livre_detail' e.exemplaire.livre.id %}">{{ e.exemplaire.livre.titre }}</a>
+              </td>
+              <td class="py-2">{{ e.exemplaire.code_barres }}</td>
+              <td class="py-2">{{ e.date_emprunt }}</td>
+              <td class="py-2 {% if e.est_en_retard %}text-red-700 font-medium{% endif %}">{{ e.date_retour_prevue }}</td>
+            </tr>
+          {% empty %}
+            <tr><td class="py-3 text-slate-600" colspan="4">Aucun emprunt en cours.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mt-6 rounded-lg border bg-white p-6">
+    <h2 class="text-lg font-semibold">Historique (50 derniers)</h2>
+    <div class="mt-4 overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="text-left text-slate-600">
+          <tr>
+            <th class="py-2">Livre</th>
+            <th class="py-2">Retour effectif</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y">
+          {% for e in historique %}
+            <tr>
+              <td class="py-2">{{ e.exemplaire.livre.titre }}</td>
+              <td class="py-2">{{ e.date_retour_effective }}</td>
+            </tr>
+          {% empty %}
+            <tr><td class="py-3 text-slate-600" colspan="2">Aucun historique.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

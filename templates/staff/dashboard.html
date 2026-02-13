@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Bibliothèque{% endblock %}
+
+{% block content %}
+  <h1 class="text-2xl font-semibold">Dashboard bibliothécaire</h1>
+
+  <div class="mt-4 flex flex-wrap gap-2">
+    <a class="btn-press rounded-md bg-slate-900 px-3 py-2 text-sm text-white hover:bg-slate-800" href="{% url 'dashboard:emprunt_nouveau' %}">
+      Nouvel emprunt
+    </a>
+    <a class="btn-press rounded-md border bg-white px-3 py-2 text-sm hover:bg-slate-50" href="{% url 'dashboard:retour' %}">Retour</a>
+    <a class="btn-press rounded-md border bg-white px-3 py-2 text-sm hover:bg-slate-50" href="{% url 'dashboard:adherents_list' %}">Adhérents</a>
+    <a class="btn-press rounded-md border bg-white px-3 py-2 text-sm hover:bg-slate-50" href="{% url 'dashboard:reservations_list' %}">
+      Réservations
+    </a>
+    <a class="btn-press rounded-md border bg-white px-3 py-2 text-sm hover:bg-slate-50" href="{% url 'dashboard:penalites_list' %}">Pénalités</a>
+  </div>
+
+  <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="card-rise rounded-lg border bg-white p-5">
+      <div class="text-sm text-slate-600">Emprunts actifs</div>
+      <div class="mt-1 text-3xl font-semibold">{{ kpi_emprunts_actifs }}</div>
+    </div>
+    <div class="card-rise rounded-lg border bg-white p-5">
+      <div class="text-sm text-slate-600">Réservations en attente</div>
+      <div class="mt-1 text-3xl font-semibold">{{ kpi_res_attente }}</div>
+    </div>
+    <div class="card-rise rounded-lg border bg-white p-5">
+      <div class="text-sm text-slate-600">Prêtes à retirer</div>
+      <div class="mt-1 text-3xl font-semibold">{{ kpi_res_prete }}</div>
+    </div>
+    <div class="card-rise rounded-lg border bg-white p-5">
+      <div class="text-sm text-slate-600">Pénalités impayées</div>
+      <div class="mt-1 text-3xl font-semibold">{{ kpi_penalites_impayees }}</div>
+      <div class="mt-1 text-xs text-slate-500">Total: {{ kpi_montant_impaye }}</div>
+    </div>
+  </div>
+
+  <div class="mt-6 grid gap-4 lg:grid-cols-2">
+    <div class="rounded-lg border bg-white p-6">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold">Retards (top 10)</h2>
+        <a class="text-sm underline" href="{% url 'dashboard:retour' %}">Enregistrer un retour</a>
+      </div>
+      <div class="mt-4 overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead class="text-left text-slate-600">
+            <tr>
+              <th class="py-2">Adhérent</th>
+              <th class="py-2">Livre</th>
+              <th class="py-2">Retour prévu</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            {% for e in retards_liste %}
+              <tr>
+                <td class="py-2">{{ e.adherent.email }}</td>
+                <td class="py-2">{{ e.exemplaire.livre.titre }}</td>
+                <td class="py-2 text-red-700 font-medium">{{ e.date_retour_prevue }}</td>
+              </tr>
+            {% empty %}
+              <tr><td class="py-3 text-slate-600" colspan="3">Aucun retard.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rounded-lg border bg-white p-6">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold">Prêtes à retirer (top 10)</h2>
+        <a class="text-sm underline" href="{% url 'dashboard:reservations_list' %}">Gérer réservations</a>
+      </div>
+      <div class="mt-4 overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead class="text-left text-slate-600">
+            <tr>
+              <th class="py-2">Livre</th>
+              <th class="py-2">Adhérent</th>
+              <th class="py-2">Expire</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            {% for r in pretes_a_retirer %}
+              <tr>
+                <td class="py-2">{{ r.livre.titre }}</td>
+                <td class="py-2">{{ r.adherent.email }}</td>
+                <td class="py-2">{% if r.expires_at %}{{ r.expires_at|date:"Y-m-d H:i" }}{% else %}—{% endif %}</td>
+              </tr>
+            {% empty %}
+              <tr><td class="py-3 text-slate-600" colspan="3">Aucune réservation prête.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}

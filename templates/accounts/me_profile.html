@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Mon compte — Bibliothèque{% endblock %}
+
+{% block content %}
+  <div class="space-y-6">
+    <div class="rounded-lg border bg-white p-6">
+      <div class="flex flex-wrap items-center gap-6">
+        {% include "partials/avatar.html" with size_class="avatar-lg" %}
+        <div>
+          <h1 class="text-2xl font-semibold">Mon compte</h1>
+          <p class="mt-1 text-sm text-slate-600">{{ user.nom_complet }} — {{ user.get_role_display }}</p>
+          <p class="mt-1 text-sm text-slate-600">{{ user.email }}</p>
+        </div>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" class="mt-4 flex flex-wrap items-center gap-3">
+        {% csrf_token %}
+        {{ photo_form.photo_profil }}
+        <button class="btn-press rounded-md bg-slate-900 px-3 py-2 text-sm text-white hover:bg-slate-800" type="submit">
+          Mettre a jour
+        </button>
+      </form>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <a class="rounded-lg border bg-white p-5 hover:bg-slate-50" href="{% url 'me:emprunts' %}">
+        <div class="text-sm text-slate-600">Emprunts actifs</div>
+        <div class="mt-1 text-3xl font-semibold">{{ emprunts_actifs }}</div>
+      </a>
+      <a class="rounded-lg border bg-white p-5 hover:bg-slate-50" href="{% url 'me:reservations' %}">
+        <div class="text-sm text-slate-600">Réservations actives</div>
+        <div class="mt-1 text-3xl font-semibold">{{ reservations_actives }}</div>
+      </a>
+      <a class="rounded-lg border bg-white p-5 hover:bg-slate-50" href="{% url 'me:penalites' %}">
+        <div class="text-sm text-slate-600">Pénalités impayées</div>
+        <div class="mt-1 text-3xl font-semibold">{{ penalites_impayees }}</div>
+      </a>
+    </div>
+
+    <div class="rounded-lg border bg-white p-6">
+      <h2 class="text-lg font-semibold">Session</h2>
+      <p class="mt-1 text-sm text-slate-600">Tu peux te deconnecter depuis cette section.</p>
+      <form method="post" action="{% url 'accounts:logout' %}" class="mt-4">
+        {% csrf_token %}
+        <button class="btn-press rounded-md border px-4 py-2 hover:bg-slate-50" type="submit">Deconnexion</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

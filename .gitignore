@@ -1,0 +1,17 @@
+.env
+*.sqlite3
+
+__pycache__/
+*.pyc
+
+.venv/
+.venv*/
+
+staticfiles/
+media/
+
+theme/static_src/node_modules/
+theme/static_src/package-lock.json
+
+.DS_Store
+Thumbs.db

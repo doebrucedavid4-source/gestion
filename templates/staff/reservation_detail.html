@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Réservations — {{ livre.titre }}{% endblock %}
+
+{% block content %}
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-semibold">Réservations</h1>
+      <p class="mt-1 text-sm text-slate-600">{{ livre.titre }}</p>
+    </div>
+    <a class="rounded-md border px-3 py-2 text-sm hover:bg-slate-50" href="{% url 'dashboard:reservations_list' %}">Retour</a>
+  </div>
+
+  <div class="mt-6 overflow-x-auto rounded-lg border bg-white p-6">
+    <table class="min-w-full text-sm">
+      <thead class="text-left text-slate-600">
+        <tr>
+          <th class="py-2">#</th>
+          <th class="py-2">Adhérent</th>
+          <th class="py-2">Statut</th>
+          <th class="py-2">Créée</th>
+          <th class="py-2">Expire</th>
+          <th class="py-2">Exemplaire</th>
+          <th class="py-2"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        {% for r in reservations %}
+          <tr>
+            <td class="py-2">{{ r.id }}</td>
+            <td class="py-2">{{ r.adherent.email }}</td>
+            <td class="py-2">{{ r.get_statut_display }}</td>
+            <td class="py-2">{{ r.created_at|date:"Y-m-d H:i" }}</td>
+            <td class="py-2">{% if r.expires_at %}{{ r.expires_at|date:"Y-m-d H:i" }}{% else %}—{% endif %}</td>
+            <td class="py-2">{% if r.exemplaire %}{{ r.exemplaire.code_barres }}{% else %}—{% endif %}</td>
+            <td class="py-2">
+              <div class="flex items-center gap-2">
+                {% if r.statut == "EN_ATTENTE" %}
+                  <form method="post" action="{% url 'dashboard:reservation_approuver' r.id %}">
+                    {% csrf_token %}
+                    <button class="rounded-md bg-slate-900 px-3 py-1 text-white hover:bg-slate-800" type="submit">Approuver</button>
+                  </form>
+                {% endif %}
+                <form method="post" action="{% url 'dashboard:reservation_annuler' r.id %}">
+                  {% csrf_token %}
+                  <button class="rounded-md border px-3 py-1 hover:bg-slate-50" type="submit">Annuler</button>
+                </form>
+                <form method="post" action="{% url 'dashboard:reservation_forcer_expiration' r.id %}">
+                  {% csrf_token %}
+                  <button class="rounded-md border px-3 py-1 hover:bg-slate-50" type="submit">Forcer expiration</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td class="py-3 text-slate-600" colspan="7">Aucune réservation active.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

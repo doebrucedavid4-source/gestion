@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}{% if mode == "create" %}Nouvel adhérent{% else %}Modifier adhérent{% endif %} — Bibliothèque{% endblock %}
+
+{% block content %}
+  <div class="mx-auto max-w-xl">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-semibold">
+          {% if mode == "create" %}
+            Nouvel adhérent
+          {% else %}
+            Modifier adhérent
+          {% endif %}
+        </h1>
+        {% if adherent %}
+          <p class="mt-1 text-sm text-slate-600">{{ adherent.email }}</p>
+        {% endif %}
+      </div>
+      <a class="rounded-md border px-3 py-2 text-sm hover:bg-slate-50" href="{% url 'dashboard:adherents_list' %}">Retour</a>
+    </div>
+
+    <form method="post" class="mt-6 space-y-4 rounded-lg border bg-white p-6">
+      {% csrf_token %}
+      {% for field in form %}
+        <div>
+          <label class="block text-sm font-medium" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field|add_class:"mt-1 w-full rounded-md border-slate-300 shadow-sm focus:border-slate-500 focus:ring-slate-500" }}
+          {% if field.errors %}
+            <p class="mt-1 text-xs text-red-600">{{ field.errors|striptags }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+      <button class="w-full rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-800" type="submit">
+        {% if mode == "create" %}Créer{% else %}Enregistrer{% endif %}
+      </button>
+    </form>
+  </div>
+{% endblock %}
